@@ -103,7 +103,7 @@ final class NovaSonicService: @unchecked Sendable {
         
         // Create AWS credentials
         let credentials: AWSCredentialIdentity
-        if let sessionToken = sessionToken, !sessionToken.isEmpty {
+        if let sessionToken, !sessionToken.isEmpty {
             credentials = AWSCredentialIdentity(
                 accessKey: accessKey,
                 secret: secretKey,

@@ -74,7 +74,7 @@ export const invokeOpenAIWithCallBack = async (
   let completeMessage = '';
   let completeReasoning = '';
   const timeoutId = setTimeout(() => controller.abort(), 60000);
-  fetch(url!, options)
+  fetch(url, options)
     .then(response => {
       return response.body;
     })
@@ -329,14 +329,14 @@ function getApiKey(): string {
 
 function isOpenRouterRequest(): boolean {
   if (getTextModel().modelTag === ModelTag.OpenAICompatible) {
-    return getTextModel().apiUrl!.startsWith('https://openrouter.ai/api');
+    return (getTextModel().apiUrl ?? '').startsWith('https://openrouter.ai/api');
   }
   return false;
 }
 
 function getProxyRequestURL(): string {
   if (getTextModel().modelTag === ModelTag.OpenAICompatible) {
-    return getTextModel().apiUrl! + '/chat/completions';
+    return (getTextModel().apiUrl ?? '') + '/chat/completions';
   } else if (getTextModel().modelId.includes('deepseek')) {
     return '';
   } else {
@@ -349,7 +349,7 @@ function getApiURL(): string {
     if (getOpenAIProxyEnabled()) {
       return (isDev ? 'http://localhost:8080' : getApiUrl()) + '/api/openai';
     } else {
-      return getTextModel().apiUrl! + '/chat/completions';
+      return (getTextModel().apiUrl ?? '') + '/chat/completions';
     }
   } else if (getTextModel().modelId.includes('deepseek')) {
     return 'https://api.deepseek.com/chat/completions';

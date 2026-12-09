@@ -7,6 +7,10 @@
 
 import Foundation
 
+enum ConversationError: Error {
+    case notInitialized
+}
+
 final class ConversationManager: @unchecked Sendable {
     // Services
     private var audioManager: AudioManager!
@@ -65,7 +69,7 @@ final class ConversationManager: @unchecked Sendable {
     
     func startConversation(systemPrompt: String, voiceId: String, allowInterruption: Bool) async throws {
         guard isInitialized, let novaSonicService = novaSonicService else {
-            throw NSError(domain: "ConversationError", code: -1, userInfo: [NSLocalizedDescriptionKey: "Service not initialized"])
+            throw ConversationError.notInitialized
         }
         
         do {

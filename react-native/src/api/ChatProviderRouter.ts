@@ -61,7 +61,7 @@ export const invokeChatProvider = async (
     }
     if (
       currentModelTag === ModelTag.OpenAICompatible &&
-      getTextModel().apiUrl!.length === 0
+      !getTextModel().apiUrl
     ) {
       callback('Please configure your OpenAI Compatible API URL', true, false);
       return;

@@ -194,9 +194,12 @@ final class AudioManager: NSObject, @unchecked Sendable {
         inputBuffer.frameLength = inputBuffer.frameCapacity
         
         // Fill input buffer with audio data
+        guard let channelData = inputBuffer.int16ChannelData?[0] else {
+            return nil
+        }
         data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
             if let baseAddress = bytes.baseAddress {
-                memcpy(inputBuffer.int16ChannelData![0], baseAddress, data.count)
+                memcpy(channelData, baseAddress, data.count)
             }
         }
         
@@ -542,7 +545,7 @@ extension AudioManager: AVAudioRecorderDelegate {
     }
     
     func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: Error?) {
-        if let error = error {
+        if let error {
             onError?(AudioError.recordingFailed("Recording error: \(error)"))
         } else {
             onError?(AudioError.recordingFailed("Unknown recording error occurred"))

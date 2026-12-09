@@ -62,7 +62,7 @@ final class BackgroundKeepAliveModule: NSObject, @unchecked Sendable {
                     isFinished: false
                 )
                 Task {
-                    await existing.update(ActivityContent(state: updatedState, staleDate: Date().addingTimeInterval(30 * 60)))
+                    await existing.update(ActivityContent(state: updatedState, staleDate: Date.now.addingTimeInterval(30 * 60)))
                 }
                 resolve(true)
                 return
@@ -73,7 +73,7 @@ final class BackgroundKeepAliveModule: NSObject, @unchecked Sendable {
                 return
             }
 
-            let attributes = ChatActivityAttributes(startTimestamp: Date().timeIntervalSince1970)
+            let attributes = ChatActivityAttributes(startTimestamp: Date.now.timeIntervalSince1970)
             let state = ChatActivityAttributes.ContentState(
                 totalTasks: totalCount,
                 isFinished: false
@@ -81,7 +81,7 @@ final class BackgroundKeepAliveModule: NSObject, @unchecked Sendable {
             do {
                 let activity = try Activity.request(
                     attributes: attributes,
-                    content: .init(state: state, staleDate: Date().addingTimeInterval(30 * 60))
+                    content: .init(state: state, staleDate: Date.now.addingTimeInterval(30 * 60))
                 )
                 currentActivity = activity
                 resolve(true)
@@ -113,7 +113,7 @@ final class BackgroundKeepAliveModule: NSObject, @unchecked Sendable {
             let allActivities = Activity<ChatActivityAttributes>.activities
             Task {
                 for activity in allActivities {
-                    await activity.end(finalContent, dismissalPolicy: .after(Date().addingTimeInterval(30)))
+                    await activity.end(finalContent, dismissalPolicy: .after(Date.now.addingTimeInterval(30)))
                 }
 
             }
