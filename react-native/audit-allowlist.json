@@ -1,0 +1,8 @@
+[
+  {
+    "id": "GHSA-gcqx-w48m-w2h4",
+    "package": "deepmerge",
+    "reason": "No patched release; 4.3.1 is still the latest as of 2026-11-11. Used by React Native CLI and Jest to merge developer-controlled project configuration, not shipped in the app bundle. Do not merge untrusted configuration. Recheck for an upstream fix instead of downgrading the CLI or Jest.",
+    "reviewBy": "2026-12-11"
+  }
+]

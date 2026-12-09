@@ -4,7 +4,6 @@ import {
   Image,
   Linking,
   Platform,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Switch,
@@ -12,10 +11,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Dialog from 'react-native-dialog';
 import RNFS from 'react-native-fs';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
-import { setHapticFeedbackEnabled, trigger } from '../chat/util/HapticUtils.ts';
+import { setHapticFeedbackEnabled, trigger } from '../core/HapticUtils';
 import { HapticFeedbackTypes } from 'react-native-haptic-feedback/src';
 import {
   getAllImageSize,
@@ -29,11 +29,11 @@ import {
   getModelUsage,
   getOllamaApiUrl,
   getOllamaApiKey,
-  getOpenAIApiKey,
   getOpenAIProxyEnabled,
   getRegion,
   getTextModel,
-  getThinkingEnabled,
+  getFastModeEnabled,
+  saveFastModeEnabled,
   getVoiceId,
   isNewStabilityImageModel,
   saveAllModels,
@@ -43,11 +43,9 @@ import {
   saveKeys,
   saveOllamaApiURL,
   saveOllamaApiKey,
-  saveOpenAIApiKey,
   saveOpenAIProxyEnabled,
   saveRegion,
   saveTextModel,
-  saveThinkingEnabled,
   saveVoiceId,
   updateTextModelUsageOrder,
   getBedrockConfigMode,
@@ -63,6 +61,13 @@ import {
 import { CustomHeaderRightButton } from '../chat/component/CustomHeaderRightButton.tsx';
 import { RouteParamList } from '../types/RouteTypes.ts';
 import { requestAllModels, requestUpgradeInfo } from '../api/bedrock-api.ts';
+import {
+  FAST_MODE_OPTIONS,
+  getThinkingOptions,
+  getThinkingValue,
+  saveThinkingValue,
+  supportsFastMode,
+} from '../api/ThinkingConfig.ts';
 import {
   DropdownItem,
   Model,
@@ -80,19 +85,20 @@ import {
   getTotalCost,
 } from './ModelPrice.ts';
 import {
-  BedrockThinkingModels,
   BedrockVoiceModels,
   DefaultTextModel,
   getAllRegions,
   getDefaultApiKeyModels,
+  LiteRTModels,
   VoiceIDList,
 } from '../storage/Constants.ts';
 import CustomTextInput from './CustomTextInput.tsx';
-import { requestAllOllamaModels } from '../api/ollama-api.ts';
+import ScanQRSheet, { ScanQRSheetRef } from './ScanQRSheet.tsx';
+import { requestAllOllamaModels } from '../api/providers/ollama-api.ts';
 import TabButton from './TabButton';
 import { useAppContext } from '../history/AppProvider.tsx';
 import { useTheme, ColorScheme } from '../theme';
-import { requestAllModelsByBedrockAPI } from '../api/bedrock-api-key.ts';
+import { requestAllModelsByBedrockAPI } from '../api/providers/bedrock-api-key.ts';
 import OpenAICompatConfigsSection from './OpenAICompatConfigsSection.tsx';
 
 const initUpgradeInfo: UpgradeInfo = {
@@ -101,7 +107,8 @@ const initUpgradeInfo: UpgradeInfo = {
   url: '',
 };
 
-export const GITHUB_LINK = 'https://github.com/aws-samples/swift-chat';
+export const GITHUB_LINK =
+  'https://github.com/aws-samples/sample-mobile-ai-assistant';
 
 function SettingsScreen(): React.JSX.Element {
   const { colors, isDark } = useTheme();
@@ -111,7 +118,6 @@ function SettingsScreen(): React.JSX.Element {
   const [ollamaApiUrl, setOllamaApiUrl] = useState(getOllamaApiUrl);
   const [ollamaApiKey, setOllamaApiKey] = useState(getOllamaApiKey);
   const [deepSeekApiKey, setDeepSeekApiKey] = useState(getDeepSeekApiKey);
-  const [openAIApiKey, setOpenAIApiKey] = useState(getOpenAIApiKey);
   const [openAIProxyEnabled, setOpenAIProxyEnabled] = useState(
     getOpenAIProxyEnabled
   );
@@ -133,7 +139,14 @@ function SettingsScreen(): React.JSX.Element {
   const [cost, setCost] = useState('0.00');
   const controllerRef = useRef<AbortController | null>(null);
   const [selectedTab, setSelectedTab] = useState('bedrock');
-  const [thinkingEnabled, setThinkingEnabled] = useState(getThinkingEnabled);
+  const [thinkingValue, setThinkingValue] = useState(() =>
+    getThinkingValue(getTextModel())
+  );
+  const [fastModeEnabled, setFastModeEnabled] = useState(getFastModeEnabled);
+  // Each model family has its own options; re-read the value for the new model.
+  useEffect(() => {
+    setThinkingValue(getThinkingValue(selectedTextModel));
+  }, [selectedTextModel]);
   const [voiceId, setVoiceId] = useState(getVoiceId);
   const [bedrockConfigMode, setBedrockConfigMode] =
     useState(getBedrockConfigMode);
@@ -147,6 +160,7 @@ function SettingsScreen(): React.JSX.Element {
   const [clearCountdown, setClearCountdown] = useState(10);
   const [isClearing, setIsClearing] = useState(false);
   const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const scanSheetRef = useRef<ScanQRSheetRef>(null);
 
   // Handle OpenAI Compatible configs change
   const handleOpenAICompatConfigsChange = useCallback(
@@ -224,12 +238,14 @@ function SettingsScreen(): React.JSX.Element {
               ...ollamaModels,
               ...getDefaultApiKeyModels(),
               ...openAICompatModelList,
+              ...LiteRTModels,
             ]
           : [
               ...bedrockResponse.textModel,
               ...ollamaModels,
               ...getDefaultApiKeyModels(),
               ...openAICompatModelList,
+              ...LiteRTModels,
             ];
 
       setTextModels(allTextModels);
@@ -324,14 +340,6 @@ function SettingsScreen(): React.JSX.Element {
   }, [deepSeekApiKey]);
 
   useEffect(() => {
-    if (openAIApiKey === getOpenAIApiKey()) {
-      return;
-    }
-    saveOpenAIApiKey(openAIApiKey.trim());
-    fetchAndSetModelNamesRef.current(false, false).then();
-  }, [openAIApiKey]);
-
-  useEffect(() => {
     const currentConfigs = openAICompatConfigsRef.current;
     if (
       JSON.stringify(openAICompatConfigs) === JSON.stringify(currentConfigs)
@@ -417,11 +425,6 @@ function SettingsScreen(): React.JSX.Element {
   const toggleOpenAIProxy = (value: boolean) => {
     setOpenAIProxyEnabled(value);
     saveOpenAIProxyEnabled(value);
-  };
-
-  const toggleThinking = (value: boolean) => {
-    setThinkingEnabled(value);
-    saveThinkingEnabled(value);
   };
 
   const handleOpenClearDialog = () => {
@@ -529,7 +532,7 @@ function SettingsScreen(): React.JSX.Element {
                     bedrockConfigMode === 'swiftchat' &&
                       styles.configSwitchTextActive,
                   ]}>
-                  SwiftChat Server
+                  App Server
                 </Text>
               </TouchableOpacity>
             </View>
@@ -550,6 +553,18 @@ function SettingsScreen(): React.JSX.Element {
                   value={apiUrl}
                   onChangeText={setApiUrl}
                   placeholder="Enter API URL"
+                  rightIcon={
+                    !isMac
+                      ? isDark
+                        ? require('../assets/scan_dark.png')
+                        : require('../assets/scan.png')
+                      : undefined
+                  }
+                  onRightIconPress={
+                    !isMac
+                      ? () => scanSheetRef.current?.present()
+                      : undefined
+                  }
                 />
                 <CustomTextInput
                   label="API Key"
@@ -606,13 +621,6 @@ function SettingsScreen(): React.JSX.Element {
       case 'openai':
         return (
           <>
-            <CustomTextInput
-              label="OpenAI API Key"
-              value={openAIApiKey}
-              onChangeText={setOpenAIApiKey}
-              placeholder="Enter OpenAI API Key"
-              secureTextEntry={true}
-            />
             <OpenAICompatConfigsSection
               isDark={isDark}
               onConfigsChange={handleOpenAICompatConfigsChange}
@@ -637,7 +645,7 @@ function SettingsScreen(): React.JSX.Element {
   const styles = createStyles(colors);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <ScrollView style={styles.container}>
         <View style={styles.providerSettingsWrapper}>
           <View style={styles.tabContainer}>
@@ -688,17 +696,34 @@ function SettingsScreen(): React.JSX.Element {
           }}
           placeholder="Select a model"
         />
-        {selectedTextModel &&
-          BedrockThinkingModels.includes(selectedTextModel.modelName) && (
-            <View style={styles.thinkingSwitchContainer}>
-              <Text style={styles.proxyLabel}>Enable Thinking</Text>
-              <Switch
-                style={[isMac ? styles.switch : {}]}
-                value={thinkingEnabled}
-                onValueChange={toggleThinking}
-              />
-            </View>
-          )}
+        {selectedTextModel && getThinkingOptions(selectedTextModel) && (
+          <CustomDropdown
+            label="Thinking"
+            data={getThinkingOptions(selectedTextModel)!}
+            value={thinkingValue}
+            onChange={(item: DropdownItem) => {
+              if (item.value !== '' && item.value !== thinkingValue) {
+                setThinkingValue(item.value);
+                saveThinkingValue(selectedTextModel, item.value);
+              }
+            }}
+            placeholder="Select thinking"
+          />
+        )}
+        {selectedTextModel && supportsFastMode(selectedTextModel, region) && (
+          <CustomDropdown
+            label="Speed"
+            data={FAST_MODE_OPTIONS}
+            value={fastModeEnabled ? 'fast' : 'standard'}
+            onChange={(item: DropdownItem) => {
+              if (item.value !== '') {
+                setFastModeEnabled(item.value === 'fast');
+                saveFastModeEnabled(item.value === 'fast');
+              }
+            }}
+            placeholder="Select speed"
+          />
+        )}
 
         {selectedTextModel &&
           BedrockVoiceModels.includes(selectedTextModel.modelName) && (
@@ -883,6 +908,15 @@ function SettingsScreen(): React.JSX.Element {
           color={clearCountdown > 0 ? '#999' : '#FF3B30'}
         />
       </Dialog.Container>
+      {!isMac && (
+        <ScanQRSheet
+          ref={scanSheetRef}
+          onScanned={({ apiUrl: scannedUrl, apiKey: scannedKey }) => {
+            setApiUrl(scannedUrl);
+            setApiKey(scannedKey);
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -938,12 +972,6 @@ const createStyles = (colors: ColorScheme) =>
       marginVertical: 10,
     },
     proxySwitchContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      marginBottom: 12,
-    },
-    thinkingSwitchContainer: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',

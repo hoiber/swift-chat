@@ -1,13 +1,13 @@
-# SwiftChat — A Cross-platform AI Assistant
+# Sample Mobile AI Assistant — A Cross-platform AI Chat & Creation App
 
 > 🚀 Your Personal AI Workspace — Chat, Create Apps, and More
 
-[![GitHub Release](https://img.shields.io/github/v/release/aws-samples/swift-chat)](https://github.com/aws-samples/swift-chat/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/aws-samples/sample-mobile-ai-assistant)](https://github.com/aws-samples/sample-mobile-ai-assistant/releases)
 [![License](https://img.shields.io/badge/license-MIT--0-green)](LICENSE)
 
 [中文](/README_CN.md)
 
-SwiftChat is a fast and responsive AI assistant developed with [React Native](https://reactnative.dev/) and
+AI Assistant is a fast and responsive cross-platform app developed with [React Native](https://reactnative.dev/) and
 powered by [Amazon Bedrock](https://aws.amazon.com/bedrock/), with compatibility extending to other model providers such
 as Ollama, DeepSeek, OpenAI and OpenAI Compatible. With its minimalist design philosophy and robust privacy protection,
 it delivers real-time streaming conversations, AI image generation, instant web app creation and voice conversation
@@ -16,12 +16,12 @@ capabilities across Android, iOS, and macOS platforms.
 ![](assets/promo.avif)
 
 ### What's New 🔥
+- 🚀 Support creating multiple apps in background with Live Activity on iOS and notifications on Android (From v2.8.0).
+- 🚀 Upgrade to React Native 0.83 with New Architecture enabled (From v2.8.0).
 - 🚀 Support create or edit instant web apps with one prompt (From v2.7.0).
 - 🚀 Support Web Search for real-time information retrieval (From v2.7.0).
-- 🚀 Update SwiftChat Server with API Gateway + Lambda deployment supporting 15-minute streaming output (From v2.7.0).
+- 🚀 Update App Server with API Gateway + Lambda deployment supporting 15-minute streaming output (From v2.7.0).
 - 🚀 Support Image Gallery for browsing and managing generated images (From v2.7.0).
-- 🚀 Support streaming rendering of Mermaid charts (From v2.6.0).
-- 🚀 Support using Bedrock API Key for Amazon Bedrock models (From v2.5.0).
 
 **Create App**: Generate, Edit, Share and Preview Instant Web Apps
 
@@ -52,12 +52,6 @@ capabilities across Android, iOS, and macOS platforms.
 
 > Note: Tavily is recommended for best results. Google Search requires manual verification on first use. Baidu and Bing are currently in beta and may return inaccurate results.
 
-## 📱 Quick Download
-
-- [Download for Android](https://github.com/aws-samples/swift-chat/releases/download/2.7.0/SwiftChat.apk)
-- [Download for macOS](https://github.com/aws-samples/swift-chat/releases/download/2.7.0/SwiftChat.dmg)
-- For iOS: Currently available through local build with Xcode
-
 ## Getting Started with Amazon Bedrock
 
 ### Configuration
@@ -71,7 +65,7 @@ You can choose one of the following two methods for configuration
    long-term API
    key.
 
-2. Copy and paste the API key to the (Amazon Bedrock -> Bedrock API Key) under SwiftChat Settings page.
+2. Copy and paste the API key to the (Amazon Bedrock -> Bedrock API Key) under AI Assistant Settings page.
 
 3. The App will automatically get the latest model list based on the region you currently selected. If multiple models
    appear in the list, it means the configuration is successful.
@@ -79,7 +73,7 @@ You can choose one of the following two methods for configuration
 </details>
 
 <details>
-<summary><b>🔧 Configure SwiftChat Server (Click to expand)</b></summary>
+<summary><b>🔧 Configure App Server (Click to expand)</b></summary>
 
 ### Architecture
 
@@ -87,54 +81,37 @@ You can choose one of the following two methods for configuration
 
 We use **API Gateway** combined with **AWS Lambda** to enable streaming responses for up to 15 minutes. All requests are authenticated via API Gateway's API Key validation before being forwarded to Lambda, ensuring secure access to backend services.
 
-### Step 1: Build and push container images to ECR
+### Step 1: One-command deploy
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/aws-samples/swift-chat.git
-   cd swift-chat
-   ```
+**Prerequisites:** AWS CLI configured with credentials (`aws configure`).
 
-2. Run the build and push script:
-   ```bash
-   cd server/scripts
-   bash ./push-to-ecr.sh
-   ```
+**Deploy with one command:**
 
-3. Follow the prompts to configure:
-   - ECR repository name (or use default: `swift-chat-api`)
-   - Image tag (please use default: `latest`)
-   - AWS region (the region you want to deploy, e.g.,: `us-east-1`)
+```bash
+curl -fsSL https://raw.githubusercontent.com/aws-samples/sample-mobile-ai-assistant/main/server/install.sh | bash
+```
 
-4. The script will build and push the Docker image to your ECR repository.
+By default this deploys to **the account of your current AWS profile**, in the region from `$AWS_REGION` or your `aws configure` default (fallback: `us-east-1`), with stack name `AIAssistant`. Wait about 3-4 minutes to see your **API URL**, **API Key** obtain link, and a scannable QR code for auto-configuring the app.
 
-5. **Important**: Copy the image URI displayed at the end of the script output. You'll need this in the next step.
+To target a different account, region, or stack:
 
-### Step 2: Deploy stack and get your API URL and API Key
+```bash
+./install.sh --region us-west-2 --stack MyAIAssistant --profile myprofile
+```
 
-1. Download the CloudFormation template:
-   - Lambda: [SwiftChatLambda.template](https://github.com/aws-samples/swift-chat/blob/main/server/template/SwiftChatLambda.template)
+| Flag | Purpose | Default |
+|---|---|---|
+| `--region` | AWS region to deploy into | `$AWS_REGION` or `us-east-1` |
+| `--stack` | CloudFormation stack name | `AIAssistant` |
+| `--profile` | AWS CLI profile to use | current default profile |
 
-2. Go to [CloudFormation Console](https://console.aws.amazon.com/cloudformation/home#/stacks/create/template?stackName=SwiftChat) and select **Upload a template file** under **Specify template**, then upload the template file you downloaded.
-
-3. Click **Next**, On the "Specify stack details" page, provide the following information:
-    - **ContainerImageUri**: Enter the ECR image URI from Step 1 output
-
-4. Click **Next**, Keep the "Configure stack options" page as default, Read the Capabilities and Check the "I
-   acknowledge that AWS CloudFormation might create IAM resources" checkbox at the bottom.
-5. Click **Next**, In the "Review and create" Review your configuration and click **Submit**.
-
-6. Wait about 1-2 minutes for the deployment to finish, then click the CloudFormation stack and go to **Outputs** tab:
-   - **APIURL**: Your API URL (e.g., `https://xxx.execute-api.us-east-1.amazonaws.com/v1`)
-   - **ApiKeyConsole**: Click this URL to open the API Gateway API Keys console, find the key named `SwiftChat-api-key` and copy the API Key value
-
-### Step 3: Open the App and setup with API URL and API Key
+### Step 2: Open the App and setup with API URL and API Key
 
 1. Launch the App, open the drawer menu, and tap **Settings**.
-2. Paste the `API URL` and `API Key` under Amazon Bedrock -> SwiftChat Server, then select your Region.
-3. Click the top right ✓ icon to save your configuration and start your chat.
+2. Under Amazon Bedrock → App Server, tap the scan icon next to **API URL** to scan the QR (iOS/Android) — or paste `API URL` and `API Key` manually.
+3. Select your Region, then tap the top right ✓ to save.
 
-Congratulations 🎉 Your SwiftChat App is ready to use!
+Congratulations 🎉 Your AI Assistant App is ready to use!
 
 </details>
 
@@ -165,8 +142,8 @@ Congratulations 🎉 Your SwiftChat App is ready to use!
 1. Go to the **Settings Page** and select the **DeepSeek** tab.
 2. Input your DeepSeek API Key.
 3. Choose DeepSeek models from the **Chat Model** dropdown list. Currently, the following DeepSeek models are supported:
-    - `DeepSeek-V3`
-    - `DeepSeek-R1`
+    - `DeepSeek-Chat`
+    - `DeepSeek-Reasoner`
 
 </details>
 
@@ -178,17 +155,25 @@ Congratulations 🎉 Your SwiftChat App is ready to use!
 1. Navigate to the **Settings Page** and select the **OpenAI** tab.
 2. Enter your OpenAI API Key.
 3. Select OpenAI models from the **Chat Model** dropdown list. The following OpenAI models are currently supported:
-    - `GPT-4o`
-    - `GPT-4o mini`
+    - `GPT-5.4`
+    - `GPT-5.4 Pro`
+    - `GPT-5.4 mini`
+    - `GPT-5.4 nano`
+    - `GPT-5.3 Chat`
+    - `GPT-5.2`
+    - `GPT-5.2 Pro`
+    - `GPT-5.1`
+    - `GPT-5`
+    - `GPT-5 Pro`
+    - `GPT-5 mini`
+    - `GPT-5 nano`
     - `GPT-4.1`
     - `GPT-4.1 mini`
     - `GPT-4.1 nano`
-    - `GPT-5`
-    - `GPT-5 chat`
-    - `GPT-5 mini`
-    - `GPT-5 nano`
+    - `GPT-4o`
+    - `GPT-4o mini`
 
-Additionally, if you have deployed and configured the [SwiftChat Server](#getting-started-with-amazon-bedrock), you
+Additionally, if you have deployed and configured the [App Server](#getting-started-with-amazon-bedrock), you
 can enable the **Use Proxy** option to forward your requests.
 
 </details>
@@ -213,6 +198,7 @@ can enable the **Use Proxy** option to forward your requests.
 
 - Real-time streaming chat with AI
 - Instant web app creation, editing and sharing
+- Background app creation with progress tracking
 - Web search for real-time information retrieval
 - Rich Markdown Support: Tables, Code Blocks, LaTeX, Mermaid Chart and More
 - AI image generation with progress
@@ -295,7 +281,7 @@ https://github.com/user-attachments/assets/ebf21b12-9c93-4d2e-a109-1d6484019838
 
 https://github.com/user-attachments/assets/c70fc2b4-8960-4a5e-b4f8-420fcd5eafd4
 
-> Note: Amazon Nova Sonic currently only available with SwiftChat server.
+> Note: Amazon Nova Sonic currently only available with App Server.
 
 #### Other Features
 
@@ -355,13 +341,7 @@ landscape orientation.
 
 ![](assets/animations/landscape.avif)
 
-### YouTube Video
-
-[<img src="./assets/youtube.avif">](https://www.youtube.com/watch?v=rey05WzfEbM)
-> The content in the video is an early version. For UI, architecture, and inconsistencies, please refer to the current
-> documentation.
-
-## What Makes SwiftChat Really "Swift"?
+## What Makes AI Assistant Really Fast?
 
 🚀 **Fast Launch Speed**
 
@@ -413,17 +393,22 @@ npm run android
 
 ### Build for iOS
 
-Also open a new terminal. For the first time you need to install the native dependencies
-by execute `cd ios && pod install && cd ..`, then execute the follow command:
+Open a new terminal in `react-native/`. Use Ruby 3.2 or newer and install the
+locked Ruby tools before installing the native dependencies:
 
 ```bash
+bundle install
+cd ios && bundle exec pod install && cd ..
 npm run ios
 ```
+
+Use `bundle exec` for CocoaPods commands to load the project's security-fixed
+dependency versions. See [Ruby dependency maintenance](react-native/SECURITY_DEPENDENCIES.md#ruby--cocoapods-cve-2026-126080).
 
 ### Build for macOS
 
 1. Execute `npm start`.
-2. Double click `ios/SwiftChat.xcworkspace` to open the project in your Xcode.
+2. Double click `ios/AIAssistant.xcworkspace` to open the project in your Xcode.
 3. Change the build destination to `My Mac (Mac Catalyst)` then click the ▶ Run button.
 
 ## API Reference
@@ -436,22 +421,20 @@ Please refer [API Reference](server/README.md)
 
 - **Android** and **macOS**: Navigate to **Settings** Page, if there is a new version, you will find it at the bottom
   of this page, then click the app version to download and install it.
-- **iOS**: If a new version is released in the [Release page](https://github.com/aws-samples/swift-chat/releases),
+- **iOS**: If a new version is released in the [Release page](https://github.com/aws-samples/sample-mobile-ai-assistant/releases),
   update your local code, rebuild and install your app by Xcode.
 
 **Note**: After downloading a new version, please check
-the [release notes](https://github.com/aws-samples/swift-chat/releases) to see if an API version update is required.
+the [release notes](https://github.com/aws-samples/sample-mobile-ai-assistant/releases) to see if an API version update is required.
 
 ### Upgrade API
 
-1. First, re-run the build script to update the image:
-   ```bash
-   cd server/scripts
-   bash ./push-to-ecr.sh
-   ```
+Re-run the same install script; it will rebuild the image and refresh the Lambda automatically:
 
-2. Click and open [Lambda Services](https://console.aws.amazon.com/lambda/home#/functions), find and open
-   your Lambda which starts with your stack name and `APIHandlerxxxxxxxx`, e.g. `SwiftChatAPI-APIHandler38F11976-ktGBZmQtp0D8`, click the **Deploy new image** button and click Save.
+```bash
+cd server
+./install.sh --region <your-region> --stack <your-stack>
+```
 
 
 ## Security

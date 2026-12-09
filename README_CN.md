@@ -1,13 +1,13 @@
-# SwiftChat — 跨平台 AI 助手
+# Sample Mobile AI Assistant — 跨平台 AI 对话与创作应用
 
 > 🚀 您的个人 AI 工作空间 — 聊天、创建应用等
 
-[![GitHub Release](https://img.shields.io/github/v/release/aws-samples/swift-chat)](https://github.com/aws-samples/swift-chat/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/aws-samples/sample-mobile-ai-assistant)](https://github.com/aws-samples/sample-mobile-ai-assistant/releases)
 [![License](https://img.shields.io/badge/license-MIT--0-green)](LICENSE)
 
 [English](/README.md)
 
-SwiftChat 是一款快速响应的 AI 助手，采用 [React Native](https://reactnative.dev/)
+AI Assistant 是一款快速响应的跨平台应用，采用 [React Native](https://reactnative.dev/)
 开发，并依托 [Amazon Bedrock](https://aws.amazon.com/bedrock/) 提供强大支持，同时兼容 Ollama、DeepSeek、OpenAI 和 OpenAI
 兼容的其他模型供应商。凭借其极简设计理念与坚实的隐私保护措施，该应用在 Android、iOS 和 macOS 平台上实现了实时流式对话、AI
 图像生成、极速 Web 应用创建和语音对话功能。
@@ -15,12 +15,12 @@ SwiftChat 是一款快速响应的 AI 助手，采用 [React Native](https://rea
 ![](assets/promo.avif)
 
 ### 新功能 🔥
+- 🚀 支持后台创建多个应用，iOS 使用 Live Activity 显示进度，Android 使用通知显示进度（自 v2.8.0 起）。
+- 🚀 升级至 React Native 0.83，启用 New Architecture（自 v2.8.0 起）。
 - 🚀 支持一句话创建或编辑极速 Web 应用（自 v2.7.0 起）。
 - 🚀 支持网络搜索，获取实时信息（自 v2.7.0 起）。
-- 🚀 更新 SwiftChat 服务器，支持 API Gateway + Lambda 部署，最长支持 15 分钟流式输出（自 v2.7.0 起）。
+- 🚀 更新 App 服务器，支持 API Gateway + Lambda 部署，最长支持 15 分钟流式输出（自 v2.7.0 起）。
 - 🚀 支持图片画廊，浏览和管理生成的图片（自 v2.7.0 起）。
-- 🚀 支持流式渲染 Mermaid 图表（自 v2.6.0 起）。
-- 🚀 支持使用 Bedrock API Key 连接 Amazon Bedrock 模型（自 v2.5.0 起）。
 
 **创建应用**：生成、编辑、分享和预览极速 Web 应用
 
@@ -51,12 +51,6 @@ SwiftChat 是一款快速响应的 AI 助手，采用 [React Native](https://rea
 
 > 注意：推荐使用 Tavily 以获得最佳效果。Google 搜索首次使用需要手动验证。百度和必应目前处于测试版本，搜索结果可能不准确。
 
-## 📱 快速下载
-
-- [下载 Android 版本](https://github.com/aws-samples/swift-chat/releases/download/2.7.0/SwiftChat.apk)
-- [下载 macOS 版本](https://github.com/aws-samples/swift-chat/releases/download/2.7.0/SwiftChat.dmg)
-- iOS 版本：目前可通过 Xcode 本地构建使用
-
 ## Amazon Bedrock 入门指南
 
 ### 配置
@@ -68,14 +62,14 @@ SwiftChat 是一款快速响应的 AI 助手，采用 [React Native](https://rea
 
 1. 点击 [Amazon Bedrock 控制台](https://console.aws.amazon.com/bedrock/home#/api-keys/long-term/create) 创建长期 API 密钥。
 
-2. 复制并粘贴 API 密钥到 SwiftChat 设置页面的（Amazon Bedrock -> Bedrock API Key）中。
+2. 复制并粘贴 API 密钥到 AI Assistant 设置页面的（Amazon Bedrock -> Bedrock API Key）中。
 
 3. 应用程序将根据您当前选择的区域自动获取最新的模型列表。如果列表中出现多个模型，说明配置成功。
 
 </details>
 
 <details>
-<summary><b>🔧 配置 SwiftChat 服务器（点击展开）</b></summary>
+<summary><b>🔧 配置 App 服务器（点击展开）</b></summary>
 
 ### 架构
 
@@ -83,53 +77,37 @@ SwiftChat 是一款快速响应的 AI 助手，采用 [React Native](https://rea
 
 我们使用 **API Gateway** 与 **AWS Lambda** 结合的方式，实现最长 15 分钟的流式传输。所有请求通过 API Gateway 的 API Key 验证后才会转发到 Lambda，确保后端服务的安全访问。
 
-### 步骤 1：构建并推送容器镜像到 ECR
+### 步骤 1：一键部署
 
-1. 克隆此仓库：
-   ```bash
-   git clone https://github.com/aws-samples/swift-chat.git
-   cd swift-chat
-   ```
+**前置条件：** 已配置 AWS CLI 凭证（`aws configure`）。
 
-2. 运行构建和推送脚本：
-   ```bash
-   cd server/scripts
-   bash ./push-to-ecr.sh
-   ```
+**一行命令部署：**
 
-3. 按照提示进行配置：
-   - ECR 仓库名称（或使用默认值：`swift-chat-api`）
-   - 镜像标签（请使用默认值：`latest`）
-   - AWS 区域（填写你希望部署的区域，例如：`us-east-1`）
+```bash
+curl -fsSL https://raw.githubusercontent.com/aws-samples/sample-mobile-ai-assistant/main/server/install.sh | bash
+```
 
-4. 脚本将构建并推送 Docker 镜像到您的 ECR 仓库。
+默认部署到**当前 AWS profile 的账户**，region 取 `$AWS_REGION` 或 `aws configure` 的默认值（都未设置则为 `us-east-1`），堆栈名为 `AIAssistant`。等待约 3-4 分钟，您会看到 **API URL**、**API Key** 获取链接，以及可用手机扫描自动配置的二维码。
 
-5. **重要**：复制脚本输出末尾显示的镜像 URI。您将在下一步中需要它。
+需要指定其他目标时：
 
-### 步骤 2：部署堆栈并获取 API URL 和 API Key
+```bash
+./install.sh --region us-west-2 --stack MyAIAssistant --profile myprofile
+```
 
-1. 下载 CloudFormation 模板：
-   - Lambda：[SwiftChatLambda.template](https://github.com/aws-samples/swift-chat/blob/main/server/template/SwiftChatLambda.template)
+| 参数 | 作用 | 默认值 |
+|---|---|---|
+| `--region` | 部署到的 AWS region | `$AWS_REGION` 或 `us-east-1` |
+| `--stack` | CloudFormation 堆栈名 | `AIAssistant` |
+| `--profile` | 使用的 AWS CLI profile | 当前默认 profile |
 
-2. 前往 [CloudFormation 控制台](https://console.aws.amazon.com/cloudformation/home#/stacks/create/template?stackName=SwiftChat)，在**指定模板**下选择**上传模板文件**，然后上传您下载的模板文件。
-
-3. 点击 **下一步**，在"指定堆栈详细信息"页面，提供以下信息：
-    - **ContainerImageUri**：输入步骤 1 输出的 ECR 镜像 URI
-
-4. 点击 **下一步**，保持"配置堆栈选项"页面为默认，阅读功能并勾选底部的"我确认 AWS CloudFormation 可能会创建 IAM 资源"复选框。
-5. 点击 **下一步**，在"审核并创建"中检查您的配置并点击 **提交**。
-
-6. 等待约 1-2 分钟完成部署，然后点击 CloudFormation 堆栈并转到 **输出** 选项卡：
-   - **APIURL**：您的 API URL（例如：`https://xxx.execute-api.us-east-1.amazonaws.com/v1`）
-   - **ApiKeyConsole**：点击此 URL 打开 API Gateway API Keys 控制台，找到名为 `<StackName>-api-key` 的密钥并复制 API Key 值
-
-### 步骤 3：打开应用并使用 API URL 和 API Key 进行设置
+### 步骤 2：打开应用并使用 API URL 和 API Key 进行设置
 
 1. 启动应用，打开抽屉菜单，点击 **设置**。
-2. 粘贴 `API URL` 和 `API Key` 到 Amazon Bedrock -> SwiftChat Server 下，然后选择您的区域。
-3. 点击右上角 ✓ 图标保存配置并开始聊天。
+2. 在 Amazon Bedrock → App Server 下，点击 **API URL** 右侧的扫码图标扫描二维码（iOS/Android），或手动粘贴 `API URL` 和 `API Key`。
+3. 选择 Region，然后点击右上角 ✓ 保存。
 
-恭喜 🎉 您的 SwiftChat 应用已准备就绪！
+恭喜 🎉 您的 AI Assistant 应用已准备就绪！
 
 </details>
 
@@ -159,8 +137,8 @@ SwiftChat 是一款快速响应的 AI 助手，采用 [React Native](https://rea
 1. 前往 **设置页面** 并选择 **DeepSeek** 选项卡。
 2. 输入您的 DeepSeek API 密钥。
 3. 从 **Chat Model** 下拉列表中选择 DeepSeek 模型。目前支持以下 DeepSeek 模型：
-    - `DeepSeek-V3`
-    - `DeepSeek-R1`
+    - `DeepSeek-Chat`
+    - `DeepSeek-Reasoner`
 
 </details>
 
@@ -172,17 +150,25 @@ SwiftChat 是一款快速响应的 AI 助手，采用 [React Native](https://rea
 1. 导航到 **设置页面** 并选择 **OpenAI** 选项卡。
 2. 输入您的 OpenAI API 密钥。
 3. 从 **Chat Model** 下拉列表中选择 OpenAI 模型。目前支持以下 OpenAI 模型：
-    - `GPT-4o`
-    - `GPT-4o mini`
+    - `GPT-5.4`
+    - `GPT-5.4 Pro`
+    - `GPT-5.4 mini`
+    - `GPT-5.4 nano`
+    - `GPT-5.3 Chat`
+    - `GPT-5.2`
+    - `GPT-5.2 Pro`
+    - `GPT-5.1`
+    - `GPT-5`
+    - `GPT-5 Pro`
+    - `GPT-5 mini`
+    - `GPT-5 nano`
     - `GPT-4.1`
     - `GPT-4.1 mini`
     - `GPT-4.1 nano`
-    - `GPT-5`
-    - `GPT-5 chat`
-    - `GPT-5 mini`
-    - `GPT-5 nano`
+    - `GPT-4o`
+    - `GPT-4o mini`
 
-此外，如果您已部署并配置了 [SwiftChat 服务器](#amazon-bedrock-入门指南)，可以启用 **Use Proxy** 选项来转发您的请求。
+此外，如果您已部署并配置了 [App 服务器](#amazon-bedrock-入门指南)，可以启用 **Use Proxy** 选项来转发您的请求。
 
 </details>
 
@@ -205,6 +191,7 @@ SwiftChat 是一款快速响应的 AI 助手，采用 [React Native](https://rea
 
 - 与 AI 进行实时流式聊天
 - 极速 Web 应用创建、编辑和分享
+- 支持后台创建应用并显示进度
 - 网络搜索实时信息检索
 - 丰富的 Markdown 支持：表格、代码块、LaTeX、Mermaid 图表等
 - 带进度显示的 AI 图像生成
@@ -284,7 +271,7 @@ https://github.com/user-attachments/assets/ebf21b12-9c93-4d2e-a109-1d6484019838
 
 https://github.com/user-attachments/assets/c70fc2b4-8960-4a5e-b4f8-420fcd5eafd4
 
-> 注意：Amazon Nova Sonic 目前仅在 SwiftChat 服务器中可用。
+> 注意：Amazon Nova Sonic 目前仅在 App 服务器中可用。
 
 #### 其他功能
 
@@ -342,12 +329,7 @@ https://github.com/user-attachments/assets/c70fc2b4-8960-4a5e-b4f8-420fcd5eafd4
 
 ![](assets/animations/landscape.avif)
 
-### YouTube 视频
-
-[<img src="./assets/youtube.avif">](https://www.youtube.com/watch?v=rey05WzfEbM)
-> 视频中的内容是早期版本。对于 UI、架构和不一致之处，请参考当前文档。
-
-## 什么让 SwiftChat 真正"Swift"？
+## 什么让 AI Assistant 如此快速？
 
 🚀 **快速启动速度**
 
@@ -398,16 +380,20 @@ npm run android
 
 ### 构建 iOS
 
-同样打开新终端。首次运行需要执行 `cd ios && pod install && cd ..` 安装原生依赖，然后执行以下命令：
+在 `react-native/` 目录打开新终端，使用 Ruby 3.2 或更新版本，先安装项目锁定的 Ruby 工具及原生依赖：
 
 ```bash
+bundle install
+cd ios && bundle exec pod install && cd ..
 npm run ios
 ```
+
+CocoaPods 命令应通过 `bundle exec` 执行，以使用项目中修复了安全漏洞的依赖版本。详情见 [Ruby 依赖维护说明](react-native/SECURITY_DEPENDENCIES.md#ruby--cocoapods-cve-2026-126080)。
 
 ### 构建 macOS
 
 1. 执行 `npm start`。
-2. 双击 `ios/SwiftChat.xcworkspace` 在 Xcode 中打开项目。
+2. 双击 `ios/AIAssistant.xcworkspace` 在 Xcode 中打开项目。
 3. 将构建目标更改为 `My Mac (Mac Catalyst)` 然后点击 ▶ 运行按钮。
 
 ## API 参考
@@ -419,20 +405,19 @@ npm run ios
 ### 升级应用
 
 - **Android** 和 **macOS**：导航到 **设置** 页面，如果有新版本，您将在此页面底部找到它，然后点击应用版本下载并安装。
-- **iOS**：如果在 [发布页面](https://github.com/aws-samples/swift-chat/releases) 发布了新版本，请更新您的本地代码，通过
+- **iOS**：如果在 [发布页面](https://github.com/aws-samples/sample-mobile-ai-assistant/releases) 发布了新版本，请更新您的本地代码，通过
   Xcode 重新构建并安装您的应用。
 
-**注意**：下载新版本后，请查看 [发布说明](https://github.com/aws-samples/swift-chat/releases) 确认是否需要 API 版本更新。
+**注意**：下载新版本后，请查看 [发布说明](https://github.com/aws-samples/sample-mobile-ai-assistant/releases) 确认是否需要 API 版本更新。
 
 ### 升级 API
 
-1. 首先重新运行构建脚本以更新镜像：
-   ```bash
-   cd server/scripts
-   bash ./push-to-ecr.sh
-   ```
+重新执行同一条部署命令即可，脚本会自动重新构建镜像并刷新 Lambda：
 
-2. 点击打开 [Lambda 服务](https://console.aws.amazon.com/lambda/home#/functions) 页面，找到并打开以stack名和`APIHandlerxxxxxxxx`开头的 Lambda 函数，例如`SwiftChatAPI-APIHandler38F11976-ktGBZmQtp0D8`，点击 **部署新镜像** 按钮并点击保存。
+```bash
+cd server
+./install.sh --region <你的 region> --stack <你的 stack>
+```
 
 ## 安全
 
