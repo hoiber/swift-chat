@@ -512,27 +512,17 @@ final class AudioManager: NSObject, @unchecked Sendable {
         return Int(round(scaledValue))
     }
     
-    // Convert PCM buffer to Data
+    // Convert PCM buffer to Data in a single bulk copy. iOS/macOS are
+    // little-endian, so Int16 samples are already correctly byte-ordered.
     private func bufferToData(_ buffer: AVAudioPCMBuffer) -> Data? {
-        guard let int16ChannelData = buffer.int16ChannelData else { return nil }
-        
-        let frameLength = Int(buffer.frameLength)
-        let channelCount = Int(buffer.format.channelCount)
-        let bytesPerSample = 2 // 16-bit = 2 bytes
-        let dataSize = frameLength * bytesPerSample * channelCount
-        
-        var data = Data(capacity: dataSize)
-        
-        // Copy int16 data to Data
-        for frame in 0..<frameLength {
-            let sample = int16ChannelData[0][frame]
-            var byteOrderedSample = sample.littleEndian // Ensure little-endian byte order
-            withUnsafePointer(to: &byteOrderedSample) { pointer in
-                 data.append(UnsafeBufferPointer(start: pointer, count: 1))
-             }
-        }
-        
-        return data
+        guard let channelData = buffer.int16ChannelData?[0] else { return nil }
+
+        return Data(
+            buffer: UnsafeBufferPointer(
+                start: channelData,
+                count: Int(buffer.frameLength)
+            )
+        )
     }
 }
 

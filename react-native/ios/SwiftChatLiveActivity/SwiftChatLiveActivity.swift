@@ -18,14 +18,14 @@ struct SwiftChatLiveActivity: Widget {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(.orange)
                         .font(.title2)
-                    Text("Task interrupted")
+                    Text(String(localized: "Task interrupted"))
                         .font(.headline)
                         .foregroundColor(.orange)
                 } else if context.state.isFinished {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(.green)
                         .font(.title2)
-                    Text("AI Assistant · All Completed")
+                    Text(String(localized: "AI Assistant · All Completed"))
                         .font(.headline)
                         .foregroundColor(.green)
                 } else {
@@ -33,7 +33,7 @@ struct SwiftChatLiveActivity: Widget {
                         .foregroundColor(.cyan)
                         .font(.title2)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Creating \(context.state.totalTasks) app\(context.state.totalTasks == 1 ? "" : "s")")
+                        Text("Creating ^[\(context.state.totalTasks) app](inflect: true)")
                             .font(.headline)
                             .foregroundColor(.white)
                         Text(timerInterval: Date(timeIntervalSince1970: context.attributes.startTimestamp)...Date.distantFuture, countsDown: false)
@@ -49,7 +49,7 @@ struct SwiftChatLiveActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
                     if context.isStale {
-                        Text("Task interrupted")
+                        Text(String(localized: "Task interrupted"))
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(.orange)
                             .frame(maxWidth: .infinity)
@@ -58,14 +58,14 @@ struct SwiftChatLiveActivity: Widget {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.system(size: 20))
                                 .foregroundColor(.green)
-                            Text("AI Assistant · All Completed")
+                            Text(String(localized: "AI Assistant · All Completed"))
                                 .font(.system(size: 15, weight: .semibold))
                                 .foregroundColor(.green)
                         }
                         .frame(maxWidth: .infinity)
                     } else {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text("Creating \(context.state.totalTasks) app\(context.state.totalTasks == 1 ? "" : "s")")
+                            Text("Creating ^[\(context.state.totalTasks) app](inflect: true)")
                                 .font(.system(size: 15, weight: .semibold))
                             Text(timerInterval: Date(timeIntervalSince1970: context.attributes.startTimestamp)...Date.distantFuture, countsDown: false)
                                 .font(.system(size: 13).monospacedDigit())

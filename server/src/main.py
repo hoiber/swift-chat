@@ -10,6 +10,7 @@ import os
 import re
 from pydantic import BaseModel
 import time
+import threading
 from image_nl_processor import get_native_request_with_ref_image, get_analyse_result, get_native_request_with_virtual_try_on
 import httpx
 from mantle import get_mantle_base_url, sign_mantle_request
@@ -21,6 +22,7 @@ cache = {
     "latest_version": "",
     "last_check": 0
 }
+_cache_lock = threading.Lock()
 
 
 class ImageRequest(BaseModel):
@@ -415,8 +417,9 @@ def calculate_version_total(version: str) -> int:
 
 def get_latest_version() -> str:
     timestamp = int(time.time() * 1000)
-    if cache["last_check"] > 0 and timestamp - cache["last_check"] < CACHE_DURATION:
-        return cache["latest_version"]
+    with _cache_lock:
+        if cache["last_check"] > 0 and timestamp - cache["last_check"] < CACHE_DURATION:
+            return cache["latest_version"]
     try:
         response = httpx.get(
             "https://api.github.com/repos/aws-samples/sample-mobile-ai-assistant/tags",
@@ -424,8 +427,9 @@ def get_latest_version() -> str:
         )
         content = response.json()
         latest_version = content[0]['name']
-        cache["latest_version"] = latest_version
-        cache["last_check"] = timestamp
+        with _cache_lock:
+            cache["latest_version"] = latest_version
+            cache["last_check"] = timestamp
         return latest_version
     except Exception as error:
         print(f"Error occurred when get github tag: {error}")
