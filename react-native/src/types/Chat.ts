@@ -57,6 +57,10 @@ export type ConfigProfile = {
   apiKey: string;
   bedrockApiKey: string;
   voiceId: string;
+  ollamaApiUrl: string;
+  ollamaApiKey: string;
+  deepSeekApiKey: string;
+  openAIApiKey: string;
 };
 
 export enum ModelTag {

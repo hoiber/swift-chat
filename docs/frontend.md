@@ -23,6 +23,7 @@ MMKV (`react-native-mmkv`) with a generated per-install encryption key
 - `PreferenceStorage.ts` — UI prefs (haptics, thinking, reasoning effort, …).
 - `SearchStorage.ts` — search provider, Tavily key, Google login state.
 - `AppStorage.ts` — saved HTML apps (gallery).
+- `ProfileStorage.ts` — named configuration profiles (model + server + keys), switchable.
 - `Constants.ts` — default models, regions, voice IDs, Mantle model lists.
 
 ## AI providers (`api/`)
@@ -60,6 +61,9 @@ All providers implement `ChatProvider.invoke` (`api/types.ts`) and stream via th
   (`util/ApplyDiff.ts`), background streaming (`service/BackgroundStreamManager.ts`),
   gallery + viewer screens.
 - **Image generation** (`imagegen/`): gallery with progress UI.
+- **Configuration profiles** (`profile/`, `storage/ProfileStorage.ts`): named,
+  switchable bundles of model + server settings (text/image model, region,
+  Bedrock mode, API URL/keys, per-provider keys, voiceId) with JSON export/import.
 
 ## Native Swift bridge (`ios/`)
 

@@ -17,6 +17,14 @@ import {
   getBedrockApiKey,
   saveVoiceId,
   getVoiceId,
+  saveOllamaApiURL,
+  getOllamaApiUrl,
+  saveOllamaApiKey,
+  getOllamaApiKey,
+  saveDeepSeekApiKey,
+  getDeepSeekApiKey,
+  saveOpenAIApiKey,
+  getOpenAIApiKey,
 } from './ModelStorage.ts';
 
 // Profiles hold API keys, so the list lives in encrypted storage; only the
@@ -54,6 +62,10 @@ export function saveCurrentAsProfile(name: string): ConfigProfile {
     apiKey: getApiKey(),
     bedrockApiKey: getBedrockApiKey(),
     voiceId: getVoiceId(),
+    ollamaApiUrl: getOllamaApiUrl(),
+    ollamaApiKey: getOllamaApiKey(),
+    deepSeekApiKey: getDeepSeekApiKey(),
+    openAIApiKey: getOpenAIApiKey(),
   };
   saveProfiles([...getProfiles(), profile]);
   return profile;
@@ -85,6 +97,10 @@ export function activateProfile(id: string): boolean {
   saveKeys(profile.apiUrl, profile.apiKey);
   saveBedrockApiKey(profile.bedrockApiKey);
   saveVoiceId(profile.voiceId);
+  saveOllamaApiURL(profile.ollamaApiUrl);
+  saveOllamaApiKey(profile.ollamaApiKey);
+  saveDeepSeekApiKey(profile.deepSeekApiKey);
+  saveOpenAIApiKey(profile.openAIApiKey);
   storage.set(activeProfileKey, id);
   return true;
 }

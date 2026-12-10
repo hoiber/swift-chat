@@ -16,9 +16,11 @@ import {
   deleteProfile,
   getActiveProfileId,
   exportProfile,
+  importProfile,
 } from '../storage/ProfileStorage.ts';
 import { ConfigProfile } from '../types/Chat.ts';
 import { useTheme } from '../theme';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 const ProfileScreen = () => {
   const { colors } = useTheme();
@@ -56,6 +58,24 @@ const ProfileScreen = () => {
     const json = exportProfile(id);
     if (json) {
       await Share.share({ message: json });
+    }
+  };
+
+  const onImport = async () => {
+    try {
+      const json = await Clipboard.getString();
+      const profile = importProfile(json);
+      if (profile) {
+        refresh();
+        Alert.alert('Imported', `Profile "${profile.name}" added.`);
+      } else {
+        Alert.alert(
+          'Import failed',
+          'Clipboard does not contain a valid profile.'
+        );
+      }
+    } catch {
+      Alert.alert('Import failed', 'Could not read the clipboard.');
     }
   };
 
@@ -114,6 +134,12 @@ const ProfileScreen = () => {
         </TouchableOpacity>
       </View>
 
+      <TouchableOpacity
+        style={[styles.importButton, { borderColor: colors.border }]}
+        onPress={onImport}>
+        <Text style={{ color: colors.text }}>Import from clipboard</Text>
+      </TouchableOpacity>
+
       <FlatList
         data={profiles}
         keyExtractor={item => item.id}
@@ -145,6 +171,14 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
+  },
+  importButton: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    alignItems: 'center',
+    marginBottom: 16,
   },
   row: {
     flexDirection: 'row',
