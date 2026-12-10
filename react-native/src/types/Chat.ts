@@ -44,6 +44,21 @@ export type Model = {
   apiMode?: ApiMode;
 };
 
+// A named bundle of model + server settings that can be saved, switched, and
+// shared. Captured from the live settings and applied back on activation.
+export type ConfigProfile = {
+  id: string;
+  name: string;
+  textModel: Model;
+  imageModel: Model;
+  region: string;
+  bedrockConfigMode: string;
+  apiUrl: string;
+  apiKey: string;
+  bedrockApiKey: string;
+  voiceId: string;
+};
+
 export enum ModelTag {
   Bedrock = 'Bedrock',
   OpenAI = 'OpenAI',

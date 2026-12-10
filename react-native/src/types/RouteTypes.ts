@@ -34,4 +34,5 @@ export type RouteParamList = {
   };
   CreateApp: NonNullable<unknown>;
   ImageGallery: NonNullable<unknown>;
+  Profiles: NonNullable<unknown>;
 };

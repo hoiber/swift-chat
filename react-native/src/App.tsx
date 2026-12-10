@@ -21,6 +21,7 @@ import PromptScreen from './prompt/PromptScreen.tsx';
 import AppGalleryScreen from './appgen/screens/AppGalleryScreen.tsx';
 import AppViewerScreen from './appgen/screens/AppViewerScreen.tsx';
 import CreateAppScreen from './appgen/screens/CreateAppScreen.tsx';
+import ProfileScreen from './profile/ProfileScreen.tsx';
 import ImageGalleryScreen from './imagegen/ImageGalleryScreen.tsx';
 import { isAndroid, isMacCatalyst } from './utils/PlatformUtils';
 import { ThemeProvider, useTheme } from './theme';
@@ -141,6 +142,11 @@ const AppNavigator = () => {
         name="CreateApp"
         component={CreateAppScreen}
         options={{ title: 'Create App' }}
+      />
+      <Stack.Screen
+        name="Profiles"
+        component={ProfileScreen}
+        options={{ title: 'Configuration Profiles' }}
       />
     </Stack.Navigator>
   );
