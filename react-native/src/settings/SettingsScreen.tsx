@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Dialog from 'react-native-dialog';
 import RNFS from 'react-native-fs';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { NavigationProp, useFocusEffect, useNavigation } from '@react-navigation/native';
 import { setHapticFeedbackEnabled, trigger } from '../core/HapticUtils';
 import { HapticFeedbackTypes } from 'react-native-haptic-feedback/src';
 import {
@@ -58,6 +58,11 @@ import {
   saveTavilyApiKey,
   clearAllChatHistory,
 } from '../storage/StorageUtils.ts';
+import {
+  getActiveProfileId,
+  getProfiles,
+  clearActiveProfile,
+} from '../storage/ProfileStorage.ts';
 import { CustomHeaderRightButton } from '../chat/component/CustomHeaderRightButton.tsx';
 import { RouteParamList } from '../types/RouteTypes.ts';
 import { requestAllModels, requestUpgradeInfo } from '../api/bedrock-api.ts';
@@ -161,6 +166,27 @@ function SettingsScreen(): React.JSX.Element {
   const [isClearing, setIsClearing] = useState(false);
   const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const scanSheetRef = useRef<ScanQRSheetRef>(null);
+
+  const [activeProfileName, setActiveProfileName] = useState<string | null>(
+    null
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      const id = getActiveProfileId();
+      if (id) {
+        const profile = getProfiles().find(p => p.id === id);
+        setActiveProfileName(profile?.name ?? 'Profile');
+      } else {
+        setActiveProfileName(null);
+      }
+    }, [])
+  );
+
+  const handleDeactivateProfile = () => {
+    clearActiveProfile();
+    setActiveProfileName(null);
+  };
 
   // Handle OpenAI Compatible configs change
   const handleOpenAICompatConfigsChange = useCallback(
@@ -646,7 +672,22 @@ function SettingsScreen(): React.JSX.Element {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <ScrollView style={styles.container}>
+      {activeProfileName ? (
+        <View style={styles.profileBanner}>
+          <Text style={styles.profileBannerText}>
+            Using profile "{activeProfileName}"
+          </Text>
+          <TouchableOpacity onPress={handleDeactivateProfile}>
+            <Text style={styles.profileBannerAction}>Stop using</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+      <ScrollView
+        style={[
+          styles.container,
+          activeProfileName ? styles.disabledContent : null,
+        ]}
+        pointerEvents={activeProfileName ? 'none' : 'auto'}>
         <View style={styles.providerSettingsWrapper}>
           <View style={styles.tabContainer}>
             <TabButton
@@ -946,6 +987,30 @@ const createStyles = (colors: ColorScheme) =>
     container: {
       flex: 1,
       padding: 20,
+    },
+    disabledContent: {
+      opacity: 0.5,
+    },
+    profileBanner: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 20,
+      paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+      backgroundColor: colors.background,
+    },
+    profileBannerText: {
+      flex: 1,
+      fontSize: 14,
+      color: colors.text,
+      marginRight: 12,
+    },
+    profileBannerAction: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.text,
     },
     label: {
       fontSize: 16,
