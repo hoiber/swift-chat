@@ -1,11 +1,9 @@
 import React from 'react';
 import { TouchableOpacity, Image, StyleSheet } from 'react-native';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
-import { RouteParamList } from '../types/RouteTypes.ts';
 
-type NavigationProp = DrawerNavigationProp<RouteParamList>;
+type HeaderLeftNavigation = { goBack: () => void };
 
-export const HeaderLeftView = (navigation: NavigationProp, isDark: boolean) => {
+export const HeaderLeftView = (navigation: HeaderLeftNavigation, isDark: boolean) => {
   return (
     <TouchableOpacity
       onPress={() => navigation.goBack()}
