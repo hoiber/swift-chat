@@ -1,0 +1,26 @@
+{
+  "name": "Bifrost (OpenAI-compatible)",
+  "textModel": {
+    "modelId": "openai/gpt-4o",
+    "modelName": "GPT-4o (Bifrost)",
+    "modelTag": "OpenAICompatible",
+    "apiUrl": "https://YOUR-BIFROST.example.com/v1",
+    "apiKey": "YOUR_BIFROST_VIRTUAL_KEY",
+    "uniqueId": "bifrost"
+  },
+  "imageModel": {
+    "modelId": "stability.sd3-5-large-v1:0",
+    "modelName": "Stable Diffusion 3.5 Large",
+    "modelTag": "Bedrock"
+  },
+  "region": "us-west-2",
+  "bedrockConfigMode": "swiftchat",
+  "apiUrl": "",
+  "apiKey": "",
+  "bedrockApiKey": "",
+  "voiceId": "matthew",
+  "ollamaApiUrl": "",
+  "ollamaApiKey": "",
+  "deepSeekApiKey": "",
+  "openAIApiKey": ""
+}

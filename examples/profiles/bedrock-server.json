@@ -1,0 +1,24 @@
+{
+  "name": "Bedrock (App Server)",
+  "textModel": {
+    "modelId": "us.amazon.nova-pro-v1:0",
+    "modelName": "Nova Pro",
+    "modelTag": "Bedrock",
+    "apiMode": "Converse"
+  },
+  "imageModel": {
+    "modelId": "stability.sd3-5-large-v1:0",
+    "modelName": "Stable Diffusion 3.5 Large",
+    "modelTag": "Bedrock"
+  },
+  "region": "us-west-2",
+  "bedrockConfigMode": "swiftchat",
+  "apiUrl": "https://YOUR-APP-SERVER.execute-api.us-west-2.amazonaws.com",
+  "apiKey": "YOUR_APP_SERVER_API_KEY",
+  "bedrockApiKey": "",
+  "voiceId": "matthew",
+  "ollamaApiUrl": "",
+  "ollamaApiKey": "",
+  "deepSeekApiKey": "",
+  "openAIApiKey": ""
+}

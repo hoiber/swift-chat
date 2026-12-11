@@ -1,0 +1,24 @@
+{
+  "name": "Bedrock (Direct API Key)",
+  "textModel": {
+    "modelId": "us.anthropic.claude-sonnet-4-5-v1:0",
+    "modelName": "Claude Sonnet 4.5",
+    "modelTag": "Bedrock",
+    "apiMode": "Converse"
+  },
+  "imageModel": {
+    "modelId": "amazon.nova-canvas-v1:0",
+    "modelName": "Nova Canvas",
+    "modelTag": "Bedrock"
+  },
+  "region": "us-east-1",
+  "bedrockConfigMode": "bedrock",
+  "apiUrl": "",
+  "apiKey": "",
+  "bedrockApiKey": "YOUR_BEDROCK_API_KEY",
+  "voiceId": "tiffany",
+  "ollamaApiUrl": "",
+  "ollamaApiKey": "",
+  "deepSeekApiKey": "",
+  "openAIApiKey": ""
+}

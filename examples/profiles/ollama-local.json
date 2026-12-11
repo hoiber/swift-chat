@@ -1,0 +1,23 @@
+{
+  "name": "Local Ollama",
+  "textModel": {
+    "modelId": "llama3.3",
+    "modelName": "Llama 3.3",
+    "modelTag": "Ollama"
+  },
+  "imageModel": {
+    "modelId": "stability.sd3-5-large-v1:0",
+    "modelName": "Stable Diffusion 3.5 Large",
+    "modelTag": "Bedrock"
+  },
+  "region": "us-west-2",
+  "bedrockConfigMode": "swiftchat",
+  "apiUrl": "",
+  "apiKey": "",
+  "bedrockApiKey": "",
+  "voiceId": "matthew",
+  "ollamaApiUrl": "http://localhost:11434",
+  "ollamaApiKey": "",
+  "deepSeekApiKey": "",
+  "openAIApiKey": ""
+}
