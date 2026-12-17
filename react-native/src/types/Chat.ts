@@ -90,6 +90,7 @@ export type OpenAICompatConfig = {
   apiKey: string;
   modelIds: string;
   name?: string;
+  supportsImages?: boolean;
 };
 
 export type AllModel = {

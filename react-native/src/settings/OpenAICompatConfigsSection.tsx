@@ -78,7 +78,7 @@ export default function OpenAICompatConfigsSection({
   const updateOpenAICompatConfig = (
     id: string,
     field: keyof OpenAICompatConfig,
-    value: string
+    value: string | boolean
   ) => {
     const updatedConfigs = configs.map(config =>
       config.id === id ? { ...config, [field]: value } : config

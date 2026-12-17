@@ -1,5 +1,12 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  Switch,
+} from 'react-native';
 import { OpenAICompatConfig } from '../types/Chat.ts';
 import CustomTextInput from './CustomTextInput.tsx';
 import { useTheme, ColorScheme } from '../theme';
@@ -11,7 +18,7 @@ interface OpenAICompatConfigComponentProps {
   onUpdate: (
     id: string,
     field: keyof OpenAICompatConfig,
-    value: string
+    value: string | boolean
   ) => void;
   onRemove: (id: string) => void;
   isDark: boolean;
@@ -74,6 +81,14 @@ export default function OpenAICompatConfigComponent({
         secureTextEntry={false}
         numberOfLines={4}
       />
+
+      <View style={styles.switchRow}>
+        <Text style={styles.switchLabel}>Supports images (vision)</Text>
+        <Switch
+          value={config.supportsImages !== false}
+          onValueChange={value => onUpdate(config.id, 'supportsImages', value)}
+        />
+      </View>
     </View>
   );
 }
@@ -103,5 +118,15 @@ const createStyles = (colors: ColorScheme) =>
     removeIcon: {
       width: 24,
       height: 24,
+    },
+    switchRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: 4,
+    },
+    switchLabel: {
+      fontSize: 14,
+      color: colors.text,
     },
   });

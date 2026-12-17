@@ -14,7 +14,7 @@ import {
   launchCamera,
   launchImageLibrary,
 } from 'react-native-image-picker';
-import { ChatMode, FileInfo, FileType } from '../../../types/Chat.ts';
+import { ChatMode, FileInfo, FileType, ModelTag } from '../../../types/Chat.ts';
 import {
   pick,
   types,
@@ -29,7 +29,10 @@ import {
   Image as Img,
 } from 'react-native-compressor';
 import { isMac } from '../../../App.tsx';
-import { getTextModel } from '../../../storage/StorageUtils.ts';
+import {
+  getTextModel,
+  getOpenAICompatConfigs,
+} from '../../../storage/StorageUtils.ts';
 import { showInfo } from '../../../core/ToastUtils';
 import { useTheme } from '../../../theme';
 
@@ -92,6 +95,14 @@ export const CustomAddFileComponent: React.FC<CustomRenderActionsProps> = ({
             if (fileType === FileType.unSupported) {
               const msg = 'Selected UnSupported Files format: .' + format;
               showInfo(msg);
+              return;
+            }
+            if (
+              chatModeRef.current === ChatMode.Text &&
+              fileType === FileType.image &&
+              !isImageSupported()
+            ) {
+              showInfo('This model does not support images');
               return;
             }
             if (
@@ -259,7 +270,7 @@ export const CustomAddFileComponent: React.FC<CustomRenderActionsProps> = ({
       includeExtra: true,
       presentationStyle: 'fullScreen',
     });
-    const files = await getFiles(res);
+    const files = await getFiles(res, chatModeRef.current);
     if (files.length > 0) {
       onFileSelected(files);
     }
@@ -276,7 +287,7 @@ export const CustomAddFileComponent: React.FC<CustomRenderActionsProps> = ({
       includeExtra: true,
       assetRepresentationMode: 'current',
     });
-    const files = await getFiles(res);
+    const files = await getFiles(res, chatModeRef.current);
     if (files.length > 0) {
       onFileSelected(files);
     }
@@ -407,7 +418,29 @@ export const isVideoSupported = (): boolean => {
   return textModelId.includes('nova');
 };
 
-const getFiles = async (res: ImagePickerResponse) => {
+/**
+ * Whether the active text model can accept image (vision) input.
+ * For OpenAI-compatible providers this is driven by the per-config
+ * "Supports images (vision)" toggle (supportsImages === false disables it);
+ * all other providers are assumed to support images.
+ */
+export const isImageSupported = (): boolean => {
+  const textModel = getTextModel();
+  if (textModel.modelTag === ModelTag.OpenAICompatible) {
+    const config = getOpenAICompatConfigs().find(
+      c => c.id === textModel.uniqueId
+    );
+    if (config) {
+      return config.supportsImages !== false;
+    }
+  }
+  return true;
+};
+
+const getFiles = async (
+  res: ImagePickerResponse,
+  chatMode: ChatMode = ChatMode.Text
+) => {
   const files: FileInfo[] = [];
   await Promise.all(
     res.assets?.map(async media => {
@@ -419,6 +452,14 @@ const getFiles = async (res: ImagePickerResponse) => {
         if (fileType === FileType.unSupported) {
           const msg = 'Selected UnSupported Files format: .' + format;
           showInfo(msg);
+          return;
+        }
+        if (
+          chatMode === ChatMode.Text &&
+          fileType === FileType.image &&
+          !isImageSupported()
+        ) {
+          showInfo('This model does not support images');
           return;
         }
         let width = media.width;
