@@ -22,14 +22,12 @@ import {
   getAllModels,
   getApiKey,
   getApiUrl,
-  getDeepSeekApiKey,
   getHapticEnabled,
   getImageModel,
   getImageSize,
   getModelUsage,
   getOllamaApiUrl,
   getOllamaApiKey,
-  getOpenAIProxyEnabled,
   getRegion,
   getTextModel,
   getFastModeEnabled,
@@ -37,13 +35,11 @@ import {
   getVoiceId,
   isNewStabilityImageModel,
   saveAllModels,
-  saveDeepSeekApiKey,
   saveImageModel,
   saveImageSize,
   saveKeys,
   saveOllamaApiURL,
   saveOllamaApiKey,
-  saveOpenAIProxyEnabled,
   saveRegion,
   saveTextModel,
   saveVoiceId,
@@ -122,10 +118,6 @@ function SettingsScreen(): React.JSX.Element {
   const [apiKey, setApiKey] = useState(getApiKey);
   const [ollamaApiUrl, setOllamaApiUrl] = useState(getOllamaApiUrl);
   const [ollamaApiKey, setOllamaApiKey] = useState(getOllamaApiKey);
-  const [deepSeekApiKey, setDeepSeekApiKey] = useState(getDeepSeekApiKey);
-  const [openAIProxyEnabled, setOpenAIProxyEnabled] = useState(
-    getOpenAIProxyEnabled
-  );
   const [openAICompatConfigs, setOpenAICompatConfigs] = useState<
     OpenAICompatConfig[]
   >(getOpenAICompatConfigs);
@@ -358,14 +350,6 @@ function SettingsScreen(): React.JSX.Element {
   }, [ollamaApiKey]);
 
   useEffect(() => {
-    if (deepSeekApiKey === getDeepSeekApiKey()) {
-      return;
-    }
-    saveDeepSeekApiKey(deepSeekApiKey.trim());
-    fetchAndSetModelNamesRef.current(false, false).then();
-  }, [deepSeekApiKey]);
-
-  useEffect(() => {
     const currentConfigs = openAICompatConfigsRef.current;
     if (
       JSON.stringify(openAICompatConfigs) === JSON.stringify(currentConfigs)
@@ -447,11 +431,6 @@ function SettingsScreen(): React.JSX.Element {
     label: voice.voiceName,
     value: voice.voiceId,
   }));
-
-  const toggleOpenAIProxy = (value: boolean) => {
-    setOpenAIProxyEnabled(value);
-    saveOpenAIProxyEnabled(value);
-  };
 
   const handleOpenClearDialog = () => {
     setShowClearDialog(true);
@@ -634,34 +613,12 @@ function SettingsScreen(): React.JSX.Element {
             />
           </>
         );
-      case 'deepseek':
-        return (
-          <CustomTextInput
-            label="DeepSeek API Key"
-            value={deepSeekApiKey}
-            onChangeText={setDeepSeekApiKey}
-            placeholder="Enter Deep Seek API Key"
-            secureTextEntry={true}
-          />
-        );
       case 'openai':
         return (
-          <>
-            <OpenAICompatConfigsSection
-              isDark={isDark}
-              onConfigsChange={handleOpenAICompatConfigsChange}
-            />
-            {apiKey.length > 0 && apiUrl.length > 0 && (
-              <View style={styles.proxySwitchContainer}>
-                <Text style={styles.proxyLabel}>Use Proxy</Text>
-                <Switch
-                  style={[isMac ? styles.switch : {}]}
-                  value={openAIProxyEnabled}
-                  onValueChange={toggleOpenAIProxy}
-                />
-              </View>
-            )}
-          </>
+          <OpenAICompatConfigsSection
+            isDark={isDark}
+            onConfigsChange={handleOpenAICompatConfigsChange}
+          />
         );
       default:
         return null;
@@ -699,11 +656,6 @@ function SettingsScreen(): React.JSX.Element {
               label="Ollama"
               isSelected={selectedTab === 'ollama'}
               onPress={() => setSelectedTab('ollama')}
-            />
-            <TabButton
-              label="DeepSeek"
-              isSelected={selectedTab === 'deepseek'}
-              onPress={() => setSelectedTab('deepseek')}
             />
             <TabButton
               label="OpenAI"

@@ -1,7 +1,6 @@
 import { DropdownItem, Model } from '../types/Chat.ts';
 import {
   BedrockThinkingModels,
-  DeepSeekThinkingModels,
 } from '../storage/Constants.ts';
 import {
   getFastModeEnabled,
@@ -58,7 +57,7 @@ export const getThinkingOptions = (model: Model): DropdownItem[] | null => {
   }
   if (
     BedrockThinkingModels.includes(model.modelName) ||
-    DeepSeekThinkingModels.includes(model.modelName)
+    model.modelId.includes('deepseek')
   ) {
     return ON_OFF_OPTIONS;
   }

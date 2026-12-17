@@ -3,14 +3,12 @@ import { storage } from './StorageUtils.ts';
 
 const keyPrefix = 'bedrock/';
 const hapticEnabledKey = keyPrefix + 'hapticEnabled';
-const openAIProxyEnabledKey = keyPrefix + 'openAIProxyEnabledKey';
 const thinkingEnabledKey = keyPrefix + 'thinkingEnabledKey';
 const reasoningExpandedKey = keyPrefix + 'reasoningExpandedKey';
 const reasoningEffortKey = keyPrefix + 'reasoningEffortKey';
 const fastModeEnabledKey = keyPrefix + 'fastModeEnabledKey';
 const lastVirtualTryOnImgFileTag = keyPrefix + 'lastVirtualTryOnImgFileTag';
 
-let currentOpenAIProxyEnabled: boolean | undefined;
 let currentThinkingEnabled: boolean | undefined;
 let currentReasoningExpanded: boolean | undefined;
 let currentReasoningEffort: string | undefined;
@@ -23,21 +21,6 @@ export function saveHapticEnabled(enabled: boolean) {
 
 export function getHapticEnabled() {
   return storage.getBoolean(hapticEnabledKey) ?? true;
-}
-
-export function saveOpenAIProxyEnabled(enabled: boolean) {
-  currentOpenAIProxyEnabled = enabled;
-  storage.set(openAIProxyEnabledKey, enabled);
-}
-
-export function getOpenAIProxyEnabled() {
-  if (currentOpenAIProxyEnabled !== undefined) {
-    return currentOpenAIProxyEnabled;
-  } else {
-    currentOpenAIProxyEnabled =
-      storage.getBoolean(openAIProxyEnabledKey) ?? false;
-    return currentOpenAIProxyEnabled;
-  }
 }
 
 export function saveThinkingEnabled(enabled: boolean) {

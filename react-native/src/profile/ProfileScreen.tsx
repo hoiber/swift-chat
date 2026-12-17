@@ -27,6 +27,7 @@ const ProfileScreen = () => {
   const [profiles, setProfiles] = useState<ConfigProfile[]>(getProfiles);
   const [activeId, setActiveId] = useState<string | null>(getActiveProfileId);
   const [name, setName] = useState('');
+  const [importJson, setImportJson] = useState('');
 
   const refresh = useCallback(() => {
     setProfiles(getProfiles());
@@ -61,14 +62,21 @@ const ProfileScreen = () => {
     }
   };
 
-  const onImport = async () => {
+  const doImport = (json: string) => {
+    const profile = importProfile(json);
+    if (!profile) {
+      return false;
+    }
+    refresh();
+    setImportJson('');
+    Alert.alert('Imported', `Profile "${profile.name}" added.`);
+    return true;
+  };
+
+  const onImportClipboard = async () => {
     try {
       const json = await Clipboard.getString();
-      const profile = importProfile(json);
-      if (profile) {
-        refresh();
-        Alert.alert('Imported', `Profile "${profile.name}" added.`);
-      } else {
+      if (!doImport(json)) {
         Alert.alert(
           'Import failed',
           'Clipboard does not contain a valid profile.'
@@ -76,6 +84,16 @@ const ProfileScreen = () => {
       }
     } catch {
       Alert.alert('Import failed', 'Could not read the clipboard.');
+    }
+  };
+
+  const onImportText = () => {
+    if (!importJson.trim()) {
+      Alert.alert('Import failed', 'Paste a profile JSON below first.');
+      return;
+    }
+    if (!doImport(importJson)) {
+      Alert.alert('Import failed', 'The pasted text is not a valid profile.');
     }
   };
 
@@ -136,8 +154,26 @@ const ProfileScreen = () => {
 
       <TouchableOpacity
         style={[styles.importButton, { borderColor: colors.border }]}
-        onPress={onImport}>
+        onPress={onImportClipboard}>
         <Text style={{ color: colors.text }}>Import from clipboard</Text>
+      </TouchableOpacity>
+
+      <TextInput
+        style={[
+          styles.importInput,
+          { color: colors.text, borderColor: colors.border },
+        ]}
+        value={importJson}
+        onChangeText={setImportJson}
+        placeholder="Or paste profile JSON here…"
+        placeholderTextColor={colors.text}
+        multiline
+        textAlignVertical="top"
+      />
+      <TouchableOpacity
+        style={[styles.importButton, { borderColor: colors.border }]}
+        onPress={onImportText}>
+        <Text style={{ color: colors.text }}>Import pasted JSON</Text>
       </TouchableOpacity>
 
       <FlatList
@@ -179,6 +215,15 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
     marginBottom: 16,
+  },
+  importInput: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: 80,
+    marginBottom: 8,
+    fontSize: 12,
   },
   row: {
     flexDirection: 'row',

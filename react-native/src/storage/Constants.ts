@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { Model, ModelTag, SystemPrompt } from '../types/Chat.ts';
-import { getDeepSeekApiKey, getTavilyApiKey } from './StorageUtils.ts';
+import { getTavilyApiKey } from './StorageUtils.ts';
 import { isMac } from '../App.tsx';
 
 // AWS credentials - empty by default, to be filled by user
@@ -28,21 +28,6 @@ const RegionList = [
 ];
 
 export const DefaultRegion = 'us-west-2';
-
-export const DeepSeekModels = [
-  {
-    modelName: 'DeepSeek-V4-Flash',
-    modelId: 'deepseek-v4-flash',
-    modelTag: ModelTag.DeepSeek,
-  },
-  {
-    modelName: 'DeepSeek-V4-Pro',
-    modelId: 'deepseek-v4-pro',
-    modelTag: ModelTag.DeepSeek,
-  },
-];
-
-export const DeepSeekThinkingModels = ['DeepSeek-V4-Flash', 'DeepSeek-V4-Pro'];
 
 export const BedrockThinkingModels = [
   'Claude 3.7 Sonnet',
@@ -284,12 +269,10 @@ export function getDefaultTextModels() {
 }
 
 export function getDefaultApiKeyModels() {
-  // Official OpenAI (api.openai.com) models are no longer supported as a
-  // standalone provider — OpenAI models are now served on Amazon Bedrock via
-  // the bedrock-mantle engine. OpenAI-Compatible custom endpoints remain.
-  return [
-    ...(getDeepSeekApiKey().length > 0 ? DeepSeekModels : []),
-  ] as Model[];
+  // DeepSeek and other OpenAI-style providers are configured as
+  // OpenAI-Compatible endpoints (base URL + key + model IDs); no dedicated
+  // key-backed default models remain here.
+  return [] as Model[];
 }
 
 export function getDefaultImageModels() {

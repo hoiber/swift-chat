@@ -1,13 +1,5 @@
-import { ModelTag, SystemPrompt, Usage } from '../../types/Chat.ts';
-import {
-  getApiUrl,
-  getDeepSeekApiKey,
-  getOpenAIApiKey,
-  getOpenAIProxyEnabled,
-  getTextModel,
-  getThinkingEnabled,
-} from '../../storage/StorageUtils.ts';
-import { DeepSeekThinkingModels } from '../../storage/Constants.ts';
+import { SystemPrompt, Usage } from '../../types/Chat.ts';
+import { getTextModel, getThinkingEnabled } from '../../storage/StorageUtils.ts';
 import {
   BedrockMessage,
   getImageMediaType,
@@ -15,7 +7,6 @@ import {
   OpenAIMessage,
   TextContent,
 } from '../BedrockMessageConvertor.ts';
-import { isDev } from '../bedrock-api.ts';
 import { GITHUB_LINK } from '../../settings/SettingsScreen.tsx';
 
 type CallbackFunction = (
@@ -43,7 +34,7 @@ export const invokeOpenAIWithCallBack = async (
       include_usage: true,
     },
   };
-  if (DeepSeekThinkingModels.includes(getTextModel().modelName)) {
+  if (getTextModel().modelId.includes('deepseek')) {
     bodyObject.thinking = {
       type: getThinkingEnabled() ? 'enabled' : 'disabled',
     };
@@ -318,46 +309,17 @@ function getOpenAIMessages(
 }
 
 function getApiKey(): string {
-  if (getTextModel().modelTag === ModelTag.OpenAICompatible) {
-    return getTextModel().apiKey ?? '';
-  } else if (getTextModel().modelId.includes('deepseek')) {
-    return getDeepSeekApiKey();
-  } else {
-    return getOpenAIApiKey();
-  }
+  return getTextModel().apiKey ?? '';
 }
 
 function isOpenRouterRequest(): boolean {
-  if (getTextModel().modelTag === ModelTag.OpenAICompatible) {
-    return (getTextModel().apiUrl ?? '').startsWith('https://openrouter.ai/api');
-  }
-  return false;
+  return (getTextModel().apiUrl ?? '').startsWith('https://openrouter.ai/api');
 }
 
 function getProxyRequestURL(): string {
-  if (getTextModel().modelTag === ModelTag.OpenAICompatible) {
-    return (getTextModel().apiUrl ?? '') + '/chat/completions';
-  } else if (getTextModel().modelId.includes('deepseek')) {
-    return '';
-  } else {
-    return 'https://api.openai.com/v1/chat/completions';
-  }
+  return (getTextModel().apiUrl ?? '') + '/chat/completions';
 }
 
 function getApiURL(): string {
-  if (getTextModel().modelTag === ModelTag.OpenAICompatible) {
-    if (getOpenAIProxyEnabled()) {
-      return (isDev ? 'http://localhost:8080' : getApiUrl()) + '/api/openai';
-    } else {
-      return (getTextModel().apiUrl ?? '') + '/chat/completions';
-    }
-  } else if (getTextModel().modelId.includes('deepseek')) {
-    return 'https://api.deepseek.com/chat/completions';
-  } else {
-    if (getOpenAIProxyEnabled()) {
-      return (isDev ? 'http://localhost:8080' : getApiUrl()) + '/api/openai';
-    } else {
-      return 'https://api.openai.com/v1/chat/completions';
-    }
-  }
+  return (getTextModel().apiUrl ?? '') + '/chat/completions';
 }

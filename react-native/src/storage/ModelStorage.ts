@@ -20,8 +20,6 @@ const apiUrlKey = keyPrefix + 'apiUrlKey';
 const apiKeyTag = keyPrefix + 'apiKeyTag';
 const ollamaApiUrlKey = keyPrefix + 'ollamaApiUrlKey';
 const ollamaApiKeyTag = keyPrefix + 'ollamaApiKeyTag';
-const deepSeekApiKeyTag = keyPrefix + 'deepSeekApiKeyTag';
-const openAIApiKeyTag = keyPrefix + 'openAIApiKeyTag';
 const openAICompatApiKeyTag = keyPrefix + 'openAICompatApiKeyTag';
 const openAICompatApiURLKey = keyPrefix + 'openAICompatApiURLKey';
 const openAICompatModelsKey = keyPrefix + 'openAICompatModelsKey';
@@ -40,8 +38,6 @@ let currentApiUrl: string | undefined;
 let currentApiKey: string | undefined;
 let currentOllamaApiUrl: string | undefined;
 let currentOllamaApiKey: string | undefined;
-let currentDeepSeekApiKey: string | undefined;
-let currentOpenAIApiKey: string | undefined;
 let currentOpenAICompatApiKey: string | undefined;
 let currentOpenAICompatApiURL: string | undefined;
 let currentRegion: string | undefined;
@@ -116,36 +112,6 @@ export function getOllamaApiKey(): string {
 export function saveOllamaApiKey(apiKey: string) {
   currentOllamaApiKey = apiKey;
   encryptStorage.set(ollamaApiKeyTag, apiKey);
-}
-
-// DeepSeek
-export function getDeepSeekApiKey(): string {
-  if (currentDeepSeekApiKey) {
-    return currentDeepSeekApiKey;
-  } else {
-    currentDeepSeekApiKey = encryptStorage.getString(deepSeekApiKeyTag) ?? '';
-    return currentDeepSeekApiKey;
-  }
-}
-
-export function saveDeepSeekApiKey(apiKey: string) {
-  currentDeepSeekApiKey = apiKey;
-  encryptStorage.set(deepSeekApiKeyTag, apiKey);
-}
-
-// OpenAI
-export function getOpenAIApiKey(): string {
-  if (currentOpenAIApiKey) {
-    return currentOpenAIApiKey;
-  } else {
-    currentOpenAIApiKey = encryptStorage.getString(openAIApiKeyTag) ?? '';
-    return currentOpenAIApiKey;
-  }
-}
-
-export function saveOpenAIApiKey(apiKey: string) {
-  currentOpenAIApiKey = apiKey;
-  encryptStorage.set(openAIApiKeyTag, apiKey);
 }
 
 // OpenAI Compatible (legacy single config)

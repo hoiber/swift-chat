@@ -21,10 +21,6 @@ import {
   getOllamaApiUrl,
   saveOllamaApiKey,
   getOllamaApiKey,
-  saveDeepSeekApiKey,
-  getDeepSeekApiKey,
-  saveOpenAIApiKey,
-  getOpenAIApiKey,
 } from './ModelStorage.ts';
 
 // Profiles hold API keys, so the list lives in encrypted storage; only the
@@ -64,8 +60,6 @@ export function saveCurrentAsProfile(name: string): ConfigProfile {
     voiceId: getVoiceId(),
     ollamaApiUrl: getOllamaApiUrl(),
     ollamaApiKey: getOllamaApiKey(),
-    deepSeekApiKey: getDeepSeekApiKey(),
-    openAIApiKey: getOpenAIApiKey(),
   };
   saveProfiles([...getProfiles(), profile]);
   return profile;
@@ -99,8 +93,6 @@ export function activateProfile(id: string): boolean {
   saveVoiceId(profile.voiceId);
   saveOllamaApiURL(profile.ollamaApiUrl);
   saveOllamaApiKey(profile.ollamaApiKey);
-  saveDeepSeekApiKey(profile.deepSeekApiKey);
-  saveOpenAIApiKey(profile.openAIApiKey);
   storage.set(activeProfileKey, id);
   return true;
 }

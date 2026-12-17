@@ -2,8 +2,6 @@ import { ApiMode, ModelTag } from '../types/Chat.ts';
 import {
   getBedrockApiKey,
   getBedrockConfigMode,
-  getDeepSeekApiKey,
-  getOpenAIApiKey,
   getTextModel,
 } from '../storage/StorageUtils.ts';
 import { getModelTag } from '../utils/ModelUtils.ts';
@@ -48,17 +46,6 @@ export const invokeChatProvider = async (
 
   // Non-Bedrock providers
   if (currentModelTag !== ModelTag.Bedrock) {
-    if (
-      currentModelTag === ModelTag.DeepSeek &&
-      getDeepSeekApiKey().length === 0
-    ) {
-      callback('Please configure your DeepSeek API Key', true, false);
-      return;
-    }
-    if (currentModelTag === ModelTag.OpenAI && getOpenAIApiKey().length === 0) {
-      callback('Please configure your OpenAI API Key', true, false);
-      return;
-    }
     if (
       currentModelTag === ModelTag.OpenAICompatible &&
       !getTextModel().apiUrl

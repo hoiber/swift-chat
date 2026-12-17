@@ -59,8 +59,6 @@ export type ConfigProfile = {
   voiceId: string;
   ollamaApiUrl: string;
   ollamaApiKey: string;
-  deepSeekApiKey: string;
-  openAIApiKey: string;
 };
 
 export enum ModelTag {

@@ -1,5 +1,5 @@
 import { Model, ModelTag } from '../types/Chat.ts';
-import { DeepSeekModels, LiteRTModels } from '../storage/Constants.ts';
+import { LiteRTModels } from '../storage/Constants.ts';
 import { getTextModel } from '../storage/StorageUtils.ts';
 
 export function getModelTag(model: Model): string {
@@ -9,12 +9,6 @@ export function getModelTag(model: Model): string {
   const isLiteRT = LiteRTModels.some(m => m.modelId === model.modelId);
   if (isLiteRT) {
     return ModelTag.LiteRT;
-  }
-  const isDeepSeek = DeepSeekModels.some(
-    deepseekModel => deepseekModel.modelId === model.modelId
-  );
-  if (isDeepSeek) {
-    return ModelTag.DeepSeek;
   }
   if (model.modelId.includes('gpt')) {
     return ModelTag.OpenAI;
@@ -30,10 +24,8 @@ export const getModelIcon = (
   modelId: string | undefined,
   isDark: boolean
 ) => {
-  let isDeepSeek = modelTag === ModelTag.DeepSeek;
-  if (modelId) {
-    isDeepSeek = DeepSeekModels.some(m => m.modelId === modelId);
-  }
+  const isDeepSeek =
+    modelTag === ModelTag.DeepSeek || (modelId ?? '').includes('deepseek');
   const isLiteRT = modelTag === ModelTag.LiteRT;
   const isOpenAICompatible = modelTag === ModelTag.OpenAICompatible;
   const isOpenAI = modelTag === ModelTag.OpenAI || modelTag.includes('gpt');
@@ -70,12 +62,6 @@ export function getModelTagByUserName(
   }
   if (userName.includes('Gemma 4 E2B')) {
     return ModelTag.LiteRT;
-  }
-  const isDeepSeek = DeepSeekModels.some(
-    deepseekModel => deepseekModel.modelId === userName
-  );
-  if (isDeepSeek) {
-    return ModelTag.DeepSeek;
   }
   if (userName.includes('GPT')) {
     return ModelTag.OpenAI;
