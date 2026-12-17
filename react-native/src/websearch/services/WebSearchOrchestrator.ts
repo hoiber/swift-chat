@@ -12,6 +12,7 @@ import { contentFetchService } from './ContentFetchService';
 import { promptBuilderService } from './PromptBuilderService';
 import { getSearchProvider } from '../../storage/StorageUtils';
 import { tavilyProvider } from '../providers/TavilyProvider';
+import { searXNGProvider } from '../providers/SearXNGProvider';
 
 /**
  * Web search phase enum
@@ -88,6 +89,8 @@ export class WebSearchOrchestrator {
 
       if (engine === 'tavily') {
         contents = await tavilyProvider.search(keyword, 5, abortController);
+      } else if (engine === 'searxng') {
+        contents = await searXNGProvider.search(keyword, 5, abortController);
       } else {
         const searchResults = await webViewSearchService.search(
           keyword,

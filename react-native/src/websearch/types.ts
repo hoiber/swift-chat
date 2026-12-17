@@ -2,7 +2,7 @@
  * Web Search Types
  */
 
-export type SearchEngine = 'google' | 'bing' | 'baidu' | 'tavily';
+export type SearchEngine = 'google' | 'bing' | 'baidu' | 'tavily' | 'searxng';
 
 export type SearchEngineOption = 'disabled' | SearchEngine;
 

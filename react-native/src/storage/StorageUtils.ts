@@ -119,6 +119,10 @@ export {
   isGoogleLoginDone,
   saveTavilyApiKey,
   getTavilyApiKey,
+  saveSearXNGUrl,
+  getSearXNGUrl,
+  saveSearXNGApiKey,
+  getSearXNGApiKey,
 } from './SearchStorage.ts';
 
 export type { AppMetadata } from './AppStorage.ts';

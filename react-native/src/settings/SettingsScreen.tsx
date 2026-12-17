@@ -52,6 +52,10 @@ import {
   getOpenAICompatConfigs,
   getTavilyApiKey,
   saveTavilyApiKey,
+  getSearXNGUrl,
+  saveSearXNGUrl,
+  getSearXNGApiKey,
+  saveSearXNGApiKey,
   clearAllChatHistory,
 } from '../storage/StorageUtils.ts';
 import {
@@ -149,6 +153,8 @@ function SettingsScreen(): React.JSX.Element {
     useState(getBedrockConfigMode);
   const [bedrockApiKey, setBedrockApiKey] = useState(getBedrockApiKey);
   const [tavilyApiKey, setTavilyApiKey] = useState(getTavilyApiKey);
+  const [searxngUrl, setSearxngUrl] = useState(getSearXNGUrl);
+  const [searxngApiKey, setSearxngApiKey] = useState(getSearXNGApiKey);
   const { sendEvent } = useAppContext();
   const sendEventRef = useRef(sendEvent);
   const openAICompatConfigsRef = useRef(openAICompatConfigs);
@@ -778,6 +784,26 @@ function SettingsScreen(): React.JSX.Element {
             saveTavilyApiKey(text);
           }}
           placeholder="Enter Tavily API Key"
+          secureTextEntry={true}
+        />
+        <CustomTextInput
+          label="SearXNG URL"
+          value={searxngUrl}
+          onChangeText={text => {
+            setSearxngUrl(text);
+            saveSearXNGUrl(text);
+          }}
+          placeholder="Enter SearXNG URL (e.g. http://localhost:8080)"
+          secureTextEntry={false}
+        />
+        <CustomTextInput
+          label="SearXNG API Key (Optional)"
+          value={searxngApiKey}
+          onChangeText={text => {
+            setSearxngApiKey(text);
+            saveSearXNGApiKey(text);
+          }}
+          placeholder="Enter SearXNG secret key (if required)"
           secureTextEntry={true}
         />
         <TouchableOpacity

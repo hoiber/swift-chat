@@ -21,6 +21,11 @@ export const getSearchProviderIcon = (
       return isDark
         ? require('../assets/tavily_dark.png')
         : require('../assets/tavily.png');
+    case 'searxng':
+      // Reuse a generic metasearch icon until a SearXNG asset is added.
+      return isDark
+        ? require('../assets/tavily_dark.png')
+        : require('../assets/tavily.png');
     case 'disabled':
     default:
       return require('../assets/web_search_grey.png');
