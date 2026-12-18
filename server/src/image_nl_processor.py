@@ -7,19 +7,19 @@ from fastapi import HTTPException
 def get_native_request_with_ref_image(client, prompt, ref_images, width, height):
     result = get_analyse_result(client, prompt, get_prompt())
     try:
-        result_objet = json.loads(result)
+        result_object = json.loads(result)
         seed = random.randint(0, 2147483647)  # nosec B311
-        if result_objet['target_task_type'] == 'BACKGROUND_REMOVAL':
+        if result_object['target_task_type'] == 'BACKGROUND_REMOVAL':
             return {
                 "taskType": "BACKGROUND_REMOVAL",
                 "backgroundRemovalParams": {
                     "image": ref_images[0]['source']['bytes'],
                 },
             }
-        elif result_objet['target_task_type'] == 'TEXT_IMAGE':
+        elif result_object['target_task_type'] == 'TEXT_IMAGE':
             return {
                 "taskType": "TEXT_IMAGE",
-                "textToImageParams": {"text": result_objet['optimized_prompt']},
+                "textToImageParams": {"text": result_object['optimized_prompt']},
                 "imageGenerationConfig": {
                     "numberOfImages": 1,
                     "quality": "standard",
@@ -29,14 +29,14 @@ def get_native_request_with_ref_image(client, prompt, ref_images, width, height)
                     "seed": seed,
                 },
             }
-        elif result_objet['target_task_type'] == 'COLOR_GUIDED_GENERATION':
+        elif result_object['target_task_type'] == 'COLOR_GUIDED_GENERATION':
             return {
                 "taskType": "COLOR_GUIDED_GENERATION",
                 "colorGuidedGenerationParams": {
-                    "text": result_objet['optimized_prompt'],
+                    "text": result_object['optimized_prompt'],
                     "negativeText": "bad quality, low res",
                     "referenceImage": ref_images[0]['source']['bytes'],
-                    "colors": result_objet['colors']
+                    "colors": result_object['colors']
                 },
                 "imageGenerationConfig": {
                     "numberOfImages": 1,
@@ -45,11 +45,11 @@ def get_native_request_with_ref_image(client, prompt, ref_images, width, height)
                     "width": width
                 }
             }
-        elif result_objet['target_task_type'] == 'IMAGE_VARIATION':
+        elif result_object['target_task_type'] == 'IMAGE_VARIATION':
             return {
                 "taskType": "IMAGE_VARIATION",
                 "imageVariationParams": {
-                    "text": result_objet['optimized_prompt'],
+                    "text": result_object['optimized_prompt'],
                     "negativeText": "bad quality, low resolution, cartoon",
                     "images": [ref_images[0]['source']['bytes']],
                     "similarityStrength": 0.7,
@@ -61,14 +61,14 @@ def get_native_request_with_ref_image(client, prompt, ref_images, width, height)
                     "cfgScale": 6.5
                 }
             }
-        elif result_objet['target_task_type'] == 'INPAINTING':
+        elif result_object['target_task_type'] == 'INPAINTING':
             return {
                 "taskType": "INPAINTING",
                 "inPaintingParams": {
-                    "text": result_objet['optimized_prompt'],
+                    "text": result_object['optimized_prompt'],
                     "negativeText": "bad quality, low res",
                     "image": ref_images[0]['source']['bytes'],
-                    "maskPrompt": result_objet['mask_prompt'],
+                    "maskPrompt": result_object['mask_prompt'],
                 },
                 "imageGenerationConfig": {
                     "numberOfImages": 1,
@@ -78,7 +78,7 @@ def get_native_request_with_ref_image(client, prompt, ref_images, width, height)
                 }
             }
         else:
-            raise HTTPException(status_code=400, detail=f"Error: ${result_objet['error']}")
+            raise HTTPException(status_code=400, detail=f"Error: {result_object['error']}")
     except Exception as error:
         raise HTTPException(status_code=400, detail=f"Error: image analyse failed, {error}")
 
