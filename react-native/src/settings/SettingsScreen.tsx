@@ -115,6 +115,11 @@ const initUpgradeInfo: UpgradeInfo = {
 export const GITHUB_LINK =
   'https://github.com/aws-samples/sample-mobile-ai-assistant';
 
+// Feature flag: temporarily hide the Bedrock provider tab from the settings
+// UI. The Bedrock configuration/backend code is retained in full; flip this
+// back to true to re-enable the tab.
+const SHOW_BEDROCK_PROVIDER = false;
+
 function SettingsScreen(): React.JSX.Element {
   const { colors, isDark } = useTheme();
   const allModel = getAllModels();
@@ -139,7 +144,9 @@ function SettingsScreen(): React.JSX.Element {
   const [upgradeInfo, setUpgradeInfo] = useState<UpgradeInfo>(initUpgradeInfo);
   const [cost, setCost] = useState('0.00');
   const controllerRef = useRef<AbortController | null>(null);
-  const [selectedTab, setSelectedTab] = useState('bedrock');
+  const [selectedTab, setSelectedTab] = useState(
+    SHOW_BEDROCK_PROVIDER ? 'bedrock' : 'ollama'
+  );
   const [thinkingValue, setThinkingValue] = useState(() =>
     getThinkingValue(getTextModel())
   );
@@ -653,11 +660,13 @@ function SettingsScreen(): React.JSX.Element {
         pointerEvents={activeProfileName ? 'none' : 'auto'}>
         <View style={styles.providerSettingsWrapper}>
           <View style={styles.tabContainer}>
-            <TabButton
-              label={isMac ? 'Amazon Bedrock' : 'Bedrock'}
-              isSelected={selectedTab === 'bedrock'}
-              onPress={() => setSelectedTab('bedrock')}
-            />
+            {SHOW_BEDROCK_PROVIDER && (
+              <TabButton
+                label={isMac ? 'Amazon Bedrock' : 'Bedrock'}
+                isSelected={selectedTab === 'bedrock'}
+                onPress={() => setSelectedTab('bedrock')}
+              />
+            )}
             <TabButton
               label="Ollama"
               isSelected={selectedTab === 'ollama'}
